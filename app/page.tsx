@@ -7,10 +7,11 @@ import { PageIntro } from "@/components/PageIntro"
 import { BoardContextLine } from "@/components/BoardContextLine"
 import { InputForm } from "@/components/InputForm"
 import { GenerationState } from "@/components/GenerationState"
+import { ReviewOutput } from "@/components/ReviewOutput"
 
 export default function Page() {
   const [state, dispatch] = useReducer(reducer, initialState)
-  const firstHeadingRef = useRef<HTMLElement | null>(null)
+  const firstHeadingRef = useRef<HTMLHeadingElement | null>(null)
 
   async function handleSubmit() {
     if (!isValid(state.inputs) || state.status === "generating") return
@@ -65,17 +66,16 @@ export default function Page() {
       )}
 
       {state.review && (state.status === "complete" || state.status === "stale") && (
-        <pre className="text-xs whitespace-pre-wrap bg-black/30 p-3 border border-[var(--rule)] overflow-auto">
-          {JSON.stringify(state.review, null, 2)}
-        </pre>
+        <ReviewOutput
+          review={state.review}
+          stale={state.status === "stale"}
+          firstHeadingRef={firstHeadingRef}
+        />
       )}
 
       {state.status === "error" && (
         <p className="text-muted text-sm">(error — inputs preserved)</p>
       )}
-
-      {/* placeholder ref so TS knows it's used; used in item 14 for focus landing */}
-      <span ref={firstHeadingRef as React.RefObject<HTMLSpanElement>} aria-hidden />
     </main>
   )
 }
