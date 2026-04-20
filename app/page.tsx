@@ -8,6 +8,7 @@ import { BoardContextLine } from "@/components/BoardContextLine"
 import { InputForm } from "@/components/InputForm"
 import { GenerationState } from "@/components/GenerationState"
 import { ReviewOutput } from "@/components/ReviewOutput"
+import { ErrorState } from "@/components/ErrorState"
 
 export default function Page() {
   const [state, dispatch] = useReducer(reducer, initialState)
@@ -90,9 +91,7 @@ export default function Page() {
         />
       )}
 
-      {state.status === "error" && (
-        <p className="text-muted text-sm">(error — inputs preserved)</p>
-      )}
+      {state.status === "error" && <ErrorState />}
     </main>
   )
 }
