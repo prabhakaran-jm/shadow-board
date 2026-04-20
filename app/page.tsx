@@ -6,6 +6,7 @@ import { BoardReview } from "@/lib/schema"
 import { PageIntro } from "@/components/PageIntro"
 import { BoardContextLine } from "@/components/BoardContextLine"
 import { InputForm } from "@/components/InputForm"
+import { GenerationState } from "@/components/GenerationState"
 
 export default function Page() {
   const [state, dispatch] = useReducer(reducer, initialState)
@@ -57,7 +58,10 @@ export default function Page() {
       />
 
       {state.status === "generating" && (
-        <p className="text-muted text-sm">generating…</p>
+        <GenerationState
+          rotatingLineIndex={state.rotatingLineIndex}
+          slowThreshold={state.slowThreshold}
+        />
       )}
 
       {state.review && (state.status === "complete" || state.status === "stale") && (
