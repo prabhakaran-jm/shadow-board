@@ -45,7 +45,7 @@ function Part({ label, body }: { label: string; body: string }) {
   return (
     <div className="space-y-2">
       <p className="text-xs tracking-[0.08em] uppercase text-muted">{label}</p>
-      <p className="font-serif text-[1.25rem] leading-[1.6]">{body}</p>
+      <p className="font-serif text-[1.125rem] sm:text-[1.25rem] leading-[1.6]">{body}</p>
     </div>
   )
 }

@@ -30,6 +30,21 @@ export default function Page() {
     }
   }, [state.status])
 
+  // Focus + scroll to first voice after successful generation.
+  useEffect(() => {
+    if (state.status !== "complete") return
+    const heading = firstHeadingRef.current
+    if (!heading) return
+    const reduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    heading.scrollIntoView({
+      block: "start",
+      behavior: reduced ? "auto" : "smooth",
+    })
+    heading.focus({ preventScroll: true })
+  }, [state.status])
+
   async function handleSubmit() {
     if (!isValid(state.inputs) || state.status === "generating") return
     dispatch({ type: "SUBMIT" })
