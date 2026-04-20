@@ -1,6 +1,6 @@
 "use client"
 
-import { useReducer, useRef } from "react"
+import { useEffect, useReducer, useRef } from "react"
 import { reducer, initialState, isValid } from "@/lib/reducer"
 import { BoardReview } from "@/lib/schema"
 import { PageIntro } from "@/components/PageIntro"
@@ -13,32 +13,49 @@ export default function Page() {
   const [state, dispatch] = useReducer(reducer, initialState)
   const firstHeadingRef = useRef<HTMLHeadingElement | null>(null)
 
+  // Rotation + slow-threshold timers while generating.
+  useEffect(() => {
+    if (state.status !== "generating") return
+
+    const interval = setInterval(() => dispatch({ type: "ROTATE" }), 2000)
+    const slowTimer = setTimeout(
+      () => dispatch({ type: "SLOW_THRESHOLD" }),
+      20000,
+    )
+
+    return () => {
+      clearInterval(interval)
+      clearTimeout(slowTimer)
+    }
+  }, [state.status])
+
   async function handleSubmit() {
     if (!isValid(state.inputs) || state.status === "generating") return
     dispatch({ type: "SUBMIT" })
 
-    try {
-      const resp = await fetch("/api/generate", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(state.inputs),
-      })
-
-      if (!resp.ok) {
-        dispatch({ type: "GENERATION_FAILED" })
-        return
+    const floor = new Promise<void>((r) => setTimeout(r, 4000))
+    const fetchCall = (async () => {
+      try {
+        const resp = await fetch("/api/generate", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(state.inputs),
+        })
+        if (!resp.ok) return { ok: false as const }
+        const json = await resp.json()
+        const parsed = BoardReview.safeParse(json.data)
+        if (!parsed.success) return { ok: false as const }
+        return { ok: true as const, review: parsed.data }
+      } catch {
+        return { ok: false as const }
       }
+    })()
 
-      const json = await resp.json()
-      const parsed = BoardReview.safeParse(json.data)
-      if (!parsed.success) {
-        dispatch({ type: "GENERATION_FAILED" })
-        return
-      }
-
-      dispatch({ type: "GENERATION_SUCCESS", review: parsed.data })
-    } catch {
+    const [, result] = await Promise.all([floor, fetchCall])
+    if (!result.ok) {
       dispatch({ type: "GENERATION_FAILED" })
+    } else {
+      dispatch({ type: "GENERATION_SUCCESS", review: result.review })
     }
   }
 
