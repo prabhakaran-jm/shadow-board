@@ -27,7 +27,7 @@ Then open http://localhost:3000.
 
 ## Live demo
 
-*Deployed URL will be added after Vercel deploy.*
+**https://shadow-board.vercel.app/**
 
 ## Stack
 
